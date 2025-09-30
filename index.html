@@ -4,495 +4,732 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Peminjaman Barang Sekolah</title>
+    <!-- Menggunakan Tailwind CSS untuk styling -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Menggunakan Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* gray-50 */
         }
-        .view {
-            display: none;
+        .sidebar-link {
+            transition: all 0.2s ease-in-out;
         }
-        .view.active {
-            display: block;
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: #e0f2fe; /* sky-100 */
+            color: #0c4a6e; /* sky-900 */
         }
-        .swal2-popup {
-            font-size: 0.875rem;
-            border-radius: 0.75rem;
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .table-auto th {
+            text-align: left;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
         }
     </style>
 </head>
-<body class="bg-gray-100 text-gray-800">
+<body class="bg-gray-100">
 
-    <!-- Container Utama Aplikasi -->
-    <div id="app" class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
-
-        <!-- 1. Halaman Login -->
-        <div id="login-view" class="view active">
-            <div class="flex items-center justify-center min-h-screen">
-                <div class="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg">
-                    <div class="text-center">
-                        <h1 class="text-3xl font-bold text-gray-900">Sistem Peminjaman Barang</h1>
-                        <p class="text-gray-500 mt-2">Selamat datang! Silakan login ke akun Anda.</p>
-                    </div>
-                    <form id="login-form" class="space-y-6">
-                        <div>
-                            <label for="role" class="block text-sm font-medium text-gray-700">Login sebagai</label>
-                            <select id="role" name="role" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
-                                <option value="admin">Administrator</option>
-                                <option value="guru">Guru</option>
-                                <option value="siswa">Siswa</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="username" class="block text-sm font-medium text-gray-700">Username / ID</label>
-                            <input type="text" id="username" name="username" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="Masukkan username atau ID">
-                        </div>
-                        <div>
-                            <label for="password" id="password-label" class="block text-sm font-medium text-gray-700">Password</label>
-                            <input type="password" id="password" name="password" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="Masukkan password atau kode OTP">
-                        </div>
-                        <div>
-                            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                                Login
-                            </button>
-                        </div>
-                    </form>
-                </div>
+    <!-- Halaman Login -->
+    <div id="login-section" class="flex items-center justify-center h-screen">
+        <div class="w-full max-w-md p-8 space-y-6 bg-white rounded-lg shadow-md">
+            <div class="text-center">
+                <h1 class="text-2xl font-bold text-sky-800">Sistem Inventaris Sekolah</h1>
+                <p class="text-gray-500">Silakan login untuk melanjutkan</p>
             </div>
-        </div>
-
-        <!-- 2. Dashboard Administrator -->
-        <div id="admin-dashboard" class="view">
-            <header class="bg-white shadow-md rounded-lg p-4 mb-6 flex justify-between items-center">
+            <form id="login-form" class="space-y-4">
                 <div>
-                    <h1 class="text-2xl font-bold">Dashboard Administrator</h1>
-                    <p class="text-gray-500" id="admin-welcome"></p>
+                    <label for="role" class="block text-sm font-medium text-gray-700">Login sebagai:</label>
+                    <select id="role" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring-sky-500" required>
+                        <option value="user">Siswa / Guru</option>
+                        <option value="admin">Administrator</option>
+                    </select>
                 </div>
-                <button id="admin-logout-btn" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">Logout</button>
+                <div>
+                    <label for="otp" class="block text-sm font-medium text-gray-700">Kode OTP</label>
+                    <input type="password" id="otp" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring-sky-500" required>
+                     <p class="text-xs text-gray-500 mt-1">Hint: OTP Admin: 123456, OTP User: 654321</p>
+                </div>
+                <p id="login-error" class="text-sm text-red-600"></p>
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500">
+                        Login
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Kontainer Aplikasi Utama (disembunyikan secara default) -->
+    <div id="app-container" class="hidden h-screen overflow-hidden">
+        <!-- Sidebar Navigasi -->
+        <aside class="w-64 flex-shrink-0 bg-white border-r border-gray-200 flex flex-col">
+            <div class="h-16 flex items-center justify-center border-b border-gray-200 px-4">
+                <h1 class="text-xl font-bold text-sky-800">Inventaris Sekolah</h1>
+            </div>
+            <nav class="flex-1 overflow-y-auto p-4 space-y-2">
+                <a href="#dashboard" class="sidebar-link active flex items-center gap-3 p-3 rounded-lg" onclick="showSection('dashboard')">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#barang" class="sidebar-link flex items-center gap-3 p-3 rounded-lg" onclick="showSection('barang')">
+                    <i data-lucide="archive"></i>
+                    <span>Manajemen Barang</span>
+                </a>
+                <a href="#peminjaman" class="sidebar-link flex items-center gap-3 p-3 rounded-lg" onclick="showSection('peminjaman')">
+                    <i data-lucide="arrow-right-left"></i>
+                    <span>Peminjaman Aktif</span>
+                </a>
+                <a href="#riwayat" class="sidebar-link flex items-center gap-3 p-3 rounded-lg" onclick="showSection('riwayat')">
+                    <i data-lucide="history"></i>
+                    <span>Riwayat</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Konten Utama -->
+        <main class="flex-1 overflow-y-auto">
+            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8">
+                <h2 id="page-title" class="text-2xl font-semibold text-gray-800">Dashboard</h2>
+                <div class="flex items-center gap-4">
+                    <span class="text-gray-600">Selamat datang, <span id="user-role" class="font-semibold"></span>!</span>
+                    <img src="https://placehold.co/40x40/0ea5e9/ffffff?text=A" class="rounded-full" alt="Avatar">
+                     <button onclick="handleLogout()" class="text-red-600 hover:text-red-700" title="Logout">
+                        <i data-lucide="log-out"></i>
+                    </button>
+                </div>
             </header>
 
-            <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Kolom Utama: Daftar Barang & Permintaan -->
-                <div class="lg:col-span-2 space-y-6">
-                    <!-- Daftar Barang -->
-                    <div class="bg-white p-6 rounded-lg shadow-md">
-                        <h2 class="text-xl font-semibold mb-4">Manajemen Inventaris Barang</h2>
+            <div class="p-8">
+                <!-- Section Dashboard -->
+                <section id="dashboard-section">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 flex items-center gap-4">
+                            <div class="p-3 rounded-full bg-blue-100 text-blue-600"><i data-lucide="package"></i></div>
+                            <div>
+                                <p class="text-gray-500">Total Barang</p>
+                                <p id="total-barang" class="text-3xl font-bold text-gray-800">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 flex items-center gap-4">
+                            <div class="p-3 rounded-full bg-yellow-100 text-yellow-600"><i data-lucide="hand-platter"></i></div>
+                            <div>
+                                <p class="text-gray-500">Dipinjam</p>
+                                <p id="barang-dipinjam" class="text-3xl font-bold text-gray-800">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 flex items-center gap-4">
+                            <div class="p-3 rounded-full bg-green-100 text-green-600"><i data-lucide="check-circle"></i></div>
+                            <div>
+                                <p class="text-gray-500">Tersedia</p>
+                                <p id="barang-tersedia" class="text-3xl font-bold text-gray-800">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 flex items-center gap-4">
+                             <div class="p-3 rounded-full bg-red-100 text-red-600"><i data-lucide="alert-triangle"></i></div>
+                            <div>
+                                <p class="text-gray-500">Stok Menipis</p>
+                                <p id="stok-menipis" class="text-3xl font-bold text-gray-800">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Aktivitas Peminjaman Terbaru</h3>
+                        <p id="admin-dashboard-note" class="hidden text-sm text-gray-500 mb-4">
+                            Sebagai admin, Anda dapat melihat aktivitas peminjaman terbaru di sini untuk memantau barang yang baru saja keluar.
+                        </p>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-sm text-left text-gray-500">
-                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-                                    <tr>
-                                        <th scope="col" class="px-6 py-3">Nama Barang</th>
-                                        <th scope="col" class="px-6 py-3">Kategori</th>
-                                        <th scope="col" class="px-6 py-3">Total</th>
-                                        <th scope="col" class="px-6 py-3">Tersedia</th>
-                                        <th scope="col" class="px-6 py-3">Aksi</th>
+                            <table class="w-full table-auto">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="p-3 text-gray-600 font-medium">Nama Barang</th>
+                                        <th class="p-3 text-gray-600 font-medium">Peminjam</th>
+                                        <th class="p-3 text-gray-600 font-medium">Tanggal</th>
+                                        <th class="p-3 text-gray-600 font-medium">Status</th>
                                     </tr>
                                 </thead>
-                                <tbody id="admin-item-list">
-                                    <!-- Data barang dimuat di sini oleh JS -->
+                                <tbody id="aktivitas-terbaru-body">
+                                    <!-- Data aktivitas akan diisi oleh JavaScript -->
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                     <!-- Laporan Peminjaman -->
-                    <div class="bg-white p-6 rounded-lg shadow-md">
-                        <h2 class="text-xl font-semibold mb-4">Laporan Peminjaman</h2>
+                </section>
+
+                <!-- Section Manajemen Barang -->
+                <section id="barang-section" class="hidden">
+                     <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800">Daftar Inventaris Barang</h3>
+                        <button id="tambah-barang-btn" onclick="openBarangModal()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-4 rounded-lg flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                            <span>Tambah Barang</span>
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
                         <div class="overflow-x-auto">
-                            <table class="w-full text-sm text-left text-gray-500">
-                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                            <table class="w-full table-auto">
+                                <thead class="bg-gray-50">
                                     <tr>
-                                        <th scope="col" class="px-6 py-3">Barang</th>
-                                        <th scope="col" class="px-6 py-3">Peminjam</th>
-                                        <th scope="col" class="px-6 py-3">Tgl Pinjam</th>
-                                        <th scope="col" class="px-6 py-3">Status</th>
-                                        <th scope="col" class="px-6 py-3">Aksi</th>
+                                        <th class="p-4 text-gray-600 font-medium">Nama Barang</th>
+                                        <th class="p-4 text-gray-600 font-medium">Kategori</th>
+                                        <th class="p-4 text-gray-600 font-medium">Jumlah</th>
+                                        <th class="p-4 text-gray-600 font-medium">Tersedia</th>
+                                        <th class="p-4 text-gray-600 font-medium">Kondisi</th>
+                                        <th class="p-4 text-gray-600 font-medium">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="loan-requests-list">
-                                    <!-- Data permintaan dimuat di sini oleh JS -->
+                                <tbody id="barang-table-body">
+                                    <!-- Data barang akan diisi oleh JavaScript -->
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- Kolom Samping: Tambah Barang -->
-                <div class="bg-white p-6 rounded-lg shadow-md h-fit">
-                    <h2 class="text-xl font-semibold mb-4">Tambah Barang Baru</h2>
-                    <form id="add-item-form" class="space-y-4">
-                        <div>
-                            <label for="item-name" class="block text-sm font-medium">Nama Barang</label>
-                            <input type="text" id="item-name" required class="mt-1 w-full border border-gray-300 rounded-md p-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label for="item-category" class="block text-sm font-medium">Kategori</label>
-                            <input type="text" id="item-category" required class="mt-1 w-full border border-gray-300 rounded-md p-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label for="item-quantity" class="block text-sm font-medium">Jumlah</label>
-                            <input type="number" id="item-quantity" required min="1" class="mt-1 w-full border border-gray-300 rounded-md p-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        </div>
-                         <div>
-                            <label for="item-condition" class="block text-sm font-medium">Kondisi</Awal</label>
-                            <select id="item-condition" class="mt-1 w-full border border-gray-300 rounded-md p-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                <option>Baik</option>
-                                <option>Rusak Ringan</option>
-                                <option>Rusak Berat</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="w-full py-2 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Tambah Barang</button>
-                    </form>
-                </div>
-            </main>
-        </div>
-        
-        <!-- 3. Dashboard Pengguna (Guru/Siswa) -->
-        <div id="user-dashboard" class="view">
-             <header class="bg-white shadow-md rounded-lg p-4 mb-6 flex justify-between items-center">
-                <div>
-                    <h1 class="text-2xl font-bold">Dashboard Pengguna</h1>
-                    <p class="text-gray-500" id="user-welcome"></p>
-                </div>
-                <button id="user-logout-btn" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">Logout</button>
-            </header>
-            
-            <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Kolom Utama: Daftar Barang untuk dipinjam -->
-                <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md">
-                    <h2 class="text-xl font-semibold mb-4">Daftar Barang Tersedia</h2>
-                    <input type="text" id="search-item" placeholder="Cari barang..." class="w-full mb-4 p-2 border border-gray-300 rounded-md">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left text-gray-500">
-                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-                                <tr>
-                                    <th scope="col" class="px-6 py-3">Nama Barang</th>
-                                    <th scope="col" class="px-6 py-3">Kategori</th>
-                                    <th scope="col" class="px-6 py-3">Tersedia</th>
-                                    <th scope="col" class="px-6 py-3">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="user-item-list">
-                                <!-- Data barang dimuat di sini -->
-                            </tbody>
-                        </table>
+                <!-- Section Peminjaman Aktif -->
+                <section id="peminjaman-section" class="hidden">
+                     <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800">Daftar Barang yang Sedang Dipinjam</h3>
                     </div>
-                </div>
-
-                <!-- Kolom Samping: Riwayat Peminjaman -->
-                <div class="bg-white p-6 rounded-lg shadow-md h-fit">
-                    <h2 class="text-xl font-semibold mb-4">Riwayat Peminjaman Saya</h2>
-                    <div id="user-loan-history" class="space-y-3">
-                       <!-- Riwayat dimuat di sini -->
-                       <p class="text-gray-500">Belum ada riwayat peminjaman.</p>
+                     <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full table-auto">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="p-4 text-gray-600 font-medium">Nama Barang</th>
+                                        <th class="p-4 text-gray-600 font-medium">Peminjam</th>
+                                        <th class="p-4 text-gray-600 font-medium">Jabatan</th>
+                                        <th class="p-4 text-gray-600 font-medium">Tgl Pinjam</th>
+                                        <th class="p-4 text-gray-600 font-medium">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="peminjaman-table-body">
+                                    <!-- Data peminjaman akan diisi oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
-            </main>
-        </div>
+                </section>
 
+                <!-- Section Riwayat -->
+                <section id="riwayat-section" class="hidden">
+                     <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800">Riwayat Peminjaman & Pengembalian</h3>
+                    </div>
+                     <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full table-auto">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="p-4 text-gray-600 font-medium">Nama Barang</th>
+                                        <th class="p-4 text-gray-600 font-medium">Peminjam</th>
+                                        <th class="p-4 text-gray-600 font-medium">Tgl Pinjam</th>
+                                        <th class="p-4 text-gray-600 font-medium">Tgl Kembali</th>
+                                        <th class="p-4 text-gray-600 font-medium">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="riwayat-table-body">
+                                    <!-- Data riwayat akan diisi oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
     </div>
 
-    <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // --- DATA SIMULASI (DATABASE) ---
-        let users = [
-            { id: 1, username: 'admin', password: 'password123', role: 'admin', name: 'Admin Sekolah' },
-            { id: 2, username: 'guru01', password: '123456', role: 'guru', name: 'Budi Santoso, S.Pd.' },
-            { id: 3, username: 'siswa01', password: '123456', role: 'siswa', name: 'Ani Lestari' }
-        ];
+    <!-- Modal Tambah/Edit Barang -->
+    <div id="barang-modal" class="fixed inset-0 z-50 items-center justify-center hidden">
+        <div class="modal-backdrop absolute inset-0" onclick="closeBarangModal()"></div>
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-lg m-4 relative transform transition-all">
+            <div class="p-6 border-b">
+                <h3 id="barang-modal-title" class="text-xl font-semibold">Tambah Barang Baru</h3>
+            </div>
+            <form id="barang-form" class="p-6 space-y-4">
+                <input type="hidden" id="barang-id">
+                <div>
+                    <label for="nama-barang" class="block text-sm font-medium text-gray-700">Nama Barang</label>
+                    <input type="text" id="nama-barang" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring-sky-500" required>
+                </div>
+                <div>
+                    <label for="kategori-barang" class="block text-sm font-medium text-gray-700">Kategori</label>
+                    <select id="kategori-barang" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring-sky-500" required>
+                        <option>Elektronik</option>
+                        <option>Alat Olahraga</option>
+                        <option>Alat Laboratorium</option>
+                        <option>Buku</option>
+                        <option>Lainnya</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="jumlah-barang" class="block text-sm font-medium text-gray-700">Jumlah Total</label>
+                    <input type="number" id="jumlah-barang" min="1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring-sky-500" required>
+                </div>
+                 <div>
+                    <label for="deskripsi-barang" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                    <textarea id="deskripsi-barang" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring-sky-500"></textarea>
+                </div>
+                <div>
+                    <label for="kondisi-barang" class="block text-sm font-medium text-gray-700">Kondisi</label>
+                    <select id="kondisi-barang" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring-sky-500" required>
+                        <option>Baik</option>
+                        <option>Rusak Ringan</option>
+                        <option>Rusak Berat</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeBarangModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg">Batal</button>
+                    <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-4 rounded-lg">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal Peminjaman -->
+    <div id="pinjam-modal" class="fixed inset-0 z-50 items-center justify-center hidden">
+        <div class="modal-backdrop absolute inset-0" onclick="closePinjamModal()"></div>
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-lg m-4 relative transform transition-all">
+            <div class="p-6 border-b">
+                <h3 class="text-xl font-semibold">Formulir Peminjaman</h3>
+            </div>
+            <form id="pinjam-form" class="p-6 space-y-4">
+                <input type="hidden" id="pinjam-barang-id">
+                <div>
+                    <p class="text-gray-700">Anda akan meminjam: <span id="nama-barang-pinjam" class="font-bold"></span></p>
+                </div>
+                <div>
+                    <label for="nama-peminjam" class="block text-sm font-medium text-gray-700">Nama Peminjam</label>
+                    <input type="text" id="nama-peminjam" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring-sky-500" required>
+                </div>
+                <div>
+                    <label for="jabatan-peminjam" class="block text-sm font-medium text-gray-700">Kelas / Jabatan</label>
+                    <input type="text" id="jabatan-peminjam" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Contoh: XII IPA 1 atau Guru Matematika" required>
+                </div>
+                 <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closePinjamModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg">Batal</button>
+                    <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-4 rounded-lg">Pinjam Barang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="fixed top-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-lg opacity-0 transition-opacity duration-300">
+        <p id="toast-message"></p>
+    </div>
 
-        let items = [
-            { id: 1, name: 'Proyektor Infocus', category: 'Elektronik', quantity: 5, available: 3, condition: 'Baik' },
-            { id: 2, name: 'Laptop Dell Latitude', category: 'Elektronik', quantity: 10, available: 10, condition: 'Baik' },
-            { id: 3, name: 'Bola Basket', category: 'Olahraga', quantity: 8, available: 5, condition: 'Baik' },
-            { id: 4, name: 'Mikroskop Binokuler', category: 'Lab IPA', quantity: 15, available: 15, condition: 'Baik' }
-        ];
 
-        let loans = [
-             { id: 1, itemId: 1, userId: 3, loanDate: '2025-09-22', returnDate: null, status: 'Dipinjam' }, // Dipinjam oleh Ani
-             { id: 2, itemId: 3, userId: 2, loanDate: '2025-09-21', returnDate: '2025-09-22', status: 'Dikembalikan' }, // Dikembalikan oleh Budi
-        ];
+<script>
+    // --- STATE APLIKASI ---
+    let currentUser = null; // Menyimpan info user yang login: { role: 'admin'|'user' }
+    
+    // Data dummy untuk simulasi
+    let dataBarang = [
+        { id: 1, nama: 'Laptop Dell XPS 13', kategori: 'Elektronik', jumlah: 10, deskripsi: 'Laptop untuk presentasi guru', kondisi: 'Baik' },
+        { id: 2, nama: 'Proyektor Epson EB-S41', kategori: 'Elektronik', jumlah: 5, deskripsi: 'Proyektor untuk ruang kelas', kondisi: 'Baik' },
+        { id: 3, nama: 'Bola Basket', kategori: 'Alat Olahraga', jumlah: 15, deskripsi: 'Bola basket ukuran 7', kondisi: 'Baik' },
+        { id: 4, nama: 'Mikroskop Binokuler', kategori: 'Alat Laboratorium', jumlah: 8, deskripsi: 'Mikroskop untuk lab Biologi', kondisi: 'Rusak Ringan' },
+        { id: 5, nama: 'Kamus Besar Bahasa Indonesia', kategori: 'Buku', jumlah: 3, deskripsi: 'KBBI Edisi V', kondisi: 'Baik' },
+    ];
 
-        let currentUser = null;
+    let dataPeminjaman = [
+        { id: 1, barangId: 2, peminjam: 'Budi Santoso', jabatan: 'Guru Fisika', tglPinjam: '2024-05-10', tglKembali: null, status: 'Dipinjam' },
+        { id: 2, barangId: 3, peminjam: 'Andi Wijaya', jabatan: 'XI IPS 2', tglPinjam: '2024-05-12', tglKembali: null, status: 'Dipinjam' },
+        { id: 3, barangId: 1, peminjam: 'Siti Aminah', jabatan: 'Guru Bahasa Inggris', tglPinjam: '2024-05-01', tglKembali: '2024-05-08', status: 'Dikembalikan' },
+    ];
 
-        // --- ELEMEN DOM ---
-        const views = document.querySelectorAll('.view');
-        const loginForm = document.getElementById('login-form');
-        const roleSelect = document.getElementById('role');
-        const passwordLabel = document.getElementById('password-label');
-        const adminDashboard = document.getElementById('admin-dashboard');
-        const userDashboard = document.getElementById('user-dashboard');
-        const searchItemInput = document.getElementById('search-item');
-
-        // Logout Buttons
-        const adminLogoutBtn = document.getElementById('admin-logout-btn');
-        const userLogoutBtn = document.getElementById('user-logout-btn');
+    // --- EVENT LISTENERS ---
+    document.addEventListener('DOMContentLoaded', function() {
+        lucide.createIcons();
         
-        // --- FUNGSI UTAMA ---
-        
-        // Fungsi untuk menampilkan view tertentu
-        const showView = (viewId) => {
-            views.forEach(view => {
-                view.classList.remove('active');
-            });
-            document.getElementById(viewId).classList.add('active');
-        };
-
-        // Fungsi untuk mengganti label password/OTP
-        roleSelect.addEventListener('change', () => {
-            if (roleSelect.value === 'admin') {
-                passwordLabel.textContent = 'Password';
-            } else {
-                passwordLabel.textContent = 'Kode OTP';
-            }
-        });
-        
-        // Fungsi untuk menampilkan notifikasi (menggunakan SweetAlert2)
-        const notify = (title, icon = 'success', text = '') => {
-            Swal.fire({ title, text, icon, timer: 2000, showConfirmButton: false });
-        };
-        
-        // Fungsi Login
-        loginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const role = e.target.role.value;
-            const username = e.target.username.value;
-            const password = e.target.password.value;
-
-            const user = users.find(u => u.username === username && u.password === password && u.role === role);
-
-            if (user) {
-                currentUser = user;
-                if (user.role === 'admin') {
-                    renderAdminDashboard();
-                    showView('admin-dashboard');
-                } else {
-                    renderUserDashboard();
-                    showView('user-dashboard');
-                }
-                notify(`Selamat Datang, ${currentUser.name}!`, 'success');
-            } else {
-                notify('Login Gagal', 'error', 'Username, password, atau peran salah.');
-            }
-        });
-
-        // Fungsi Logout
-        const logout = () => {
-            currentUser = null;
-            loginForm.reset();
-            showView('login-view');
-            notify('Anda telah berhasil logout.');
-        };
-        adminLogoutBtn.addEventListener('click', logout);
-        userLogoutBtn.addEventListener('click', logout);
-
-
-        // --- FUNGSI RENDER DASHBOARD ---
-
-        // Render Admin Dashboard
-        const renderAdminDashboard = () => {
-            document.getElementById('admin-welcome').textContent = `Selamat datang, ${currentUser.name}!`;
-            const itemListBody = document.getElementById('admin-item-list');
-            const loanRequestBody = document.getElementById('loan-requests-list');
-
-            // Render daftar barang
-            itemListBody.innerHTML = items.map(item => `
-                <tr class="bg-white border-b hover:bg-gray-50">
-                    <td class="px-6 py-4 font-medium text-gray-900">${item.name}</td>
-                    <td class="px-6 py-4">${item.category}</td>
-                    <td class="px-6 py-4">${item.quantity}</td>
-                    <td class="px-6 py-4">${item.available}</td>
-                    <td class="px-6 py-4">
-                        <button class="font-medium text-red-600 hover:underline" data-item-id="${item.id}" onclick="deleteItem(this)">Hapus</button>
-                    </td>
-                </tr>
-            `).join('');
-
-            // Render laporan peminjaman
-            loanRequestBody.innerHTML = loans.map(loan => {
-                const item = items.find(i => i.id === loan.itemId);
-                const user = users.find(u => u.id === loan.userId);
-                let statusClass = '';
-                if(loan.status === 'Menunggu Persetujuan') statusClass = 'bg-yellow-100 text-yellow-800';
-                else if(loan.status === 'Dipinjam') statusClass = 'bg-blue-100 text-blue-800';
-                else if(loan.status === 'Dikembalikan') statusClass = 'bg-green-100 text-green-800';
-
-                return `
-                    <tr class="bg-white border-b hover:bg-gray-50">
-                        <td class="px-6 py-4 font-medium text-gray-900">${item.name}</td>
-                        <td class="px-6 py-4">${user.name}</td>
-                        <td class="px-6 py-4">${loan.loanDate}</td>
-                        <td class="px-6 py-4">
-                            <span class="px-2 py-1 text-xs font-medium rounded-full ${statusClass}">${loan.status}</span>
-                        </td>
-                        <td class="px-6 py-4 space-x-2">
-                            ${loan.status === 'Menunggu Persetujuan' ? `<button class="font-medium text-green-600 hover:underline" data-loan-id="${loan.id}" onclick="approveLoan(this)">Setujui</button>` : ''}
-                            ${loan.status === 'Dipinjam' ? `<button class="font-medium text-indigo-600 hover:underline" data-loan-id="${loan.id}" onclick="returnItem(this)">Kembalikan</button>` : ''}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        };
-
-        // Render User Dashboard
-        const renderUserDashboard = (searchTerm = '') => {
-            document.getElementById('user-welcome').textContent = `Selamat datang, ${currentUser.name}!`;
-            const itemListBody = document.getElementById('user-item-list');
-            const loanHistoryDiv = document.getElementById('user-loan-history');
-
-            // Render daftar barang yang bisa dipinjam
-            const filteredItems = items.filter(item => item.name.toLowerCase().includes(searchTerm.toLowerCase()));
-            itemListBody.innerHTML = filteredItems.map(item => `
-                <tr class="bg-white border-b hover:bg-gray-50">
-                    <td class="px-6 py-4 font-medium text-gray-900">${item.name}</td>
-                    <td class="px-6 py-4">${item.category}</td>
-                    <td class="px-6 py-4">${item.available} / ${item.quantity}</td>
-                    <td class="px-6 py-4">
-                        ${item.available > 0 ? `<button class="font-medium text-indigo-600 hover:underline" data-item-id="${item.id}" onclick="borrowItem(this)">Pinjam</button>` : '<span class="text-red-500">Habis</span>'}
-                    </td>
-                </tr>
-            `).join('');
-
-            // Render riwayat peminjaman user
-            const userLoans = loans.filter(loan => loan.userId === currentUser.id);
-            if (userLoans.length > 0) {
-                loanHistoryDiv.innerHTML = userLoans.map(loan => {
-                    const item = items.find(i => i.id === loan.itemId);
-                     let statusClass = '';
-                    if(loan.status === 'Menunggu Persetujuan') statusClass = 'bg-yellow-100 text-yellow-800';
-                    else if(loan.status === 'Dipinjam') statusClass = 'bg-blue-100 text-blue-800';
-                    else if(loan.status === 'Dikembalikan') statusClass = 'bg-green-100 text-green-800';
-
-                    return `
-                        <div class="border p-3 rounded-md">
-                            <p class="font-semibold">${item.name}</p>
-                            <p class="text-sm text-gray-500">Tgl Pinjam: ${loan.loanDate}</p>
-                             <p class="text-sm">
-                                Status: <span class="px-2 py-1 text-xs font-medium rounded-full ${statusClass}">${loan.status}</span>
-                            </p>
-                        </div>
-                    `;
-                }).join('');
-            } else {
-                 loanHistoryDiv.innerHTML = '<p class="text-gray-500">Belum ada riwayat peminjaman.</p>';
-            }
-        };
-
-
-        // --- FUNGSI AKSI (CRUD) ---
-
-        // Admin: Tambah barang
-        document.getElementById('add-item-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const newItem = {
-                id: items.length + 1,
-                name: e.target['item-name'].value,
-                category: e.target['item-category'].value,
-                quantity: parseInt(e.target['item-quantity'].value),
-                available: parseInt(e.target['item-quantity'].value),
-                condition: e.target['item-condition'].value
-            };
-            items.push(newItem);
-            notify('Barang berhasil ditambahkan!');
-            renderAdminDashboard();
-            e.target.reset();
-        });
-        
-        // Admin: Hapus Barang
-        window.deleteItem = (btn) => {
-            const itemId = parseInt(btn.getAttribute('data-item-id'));
-            Swal.fire({
-                title: 'Anda yakin?',
-                text: "Data barang ini akan dihapus secara permanen!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    items = items.filter(item => item.id !== itemId);
-                    renderAdminDashboard();
-                    notify('Barang berhasil dihapus.');
-                }
-            })
-        };
-
-        // User: Pinjam Barang
-        window.borrowItem = (btn) => {
-            const itemId = parseInt(btn.getAttribute('data-item-id'));
-            const item = items.find(i => i.id === itemId);
-            if(item && item.available > 0){
-                const newLoan = {
-                    id: loans.length + 1,
-                    itemId: itemId,
-                    userId: currentUser.id,
-                    loanDate: new Date().toISOString().split('T')[0],
-                    returnDate: null,
-                    status: 'Menunggu Persetujuan'
-                };
-                loans.push(newLoan);
-                // item.available--; // Stok dikurangi setelah disetujui
-                notify('Permintaan peminjaman terkirim!');
-                renderUserDashboard();
-            } else {
-                notify('Gagal meminjam', 'error', 'Stok barang tidak tersedia.');
-            }
-        };
-        
-        // Admin: Setujui Peminjaman
-        window.approveLoan = (btn) => {
-            const loanId = parseInt(btn.getAttribute('data-loan-id'));
-            const loan = loans.find(l => l.id === loanId);
-            const item = items.find(i => i.id === loan.itemId);
-            if (loan && item.available > 0) {
-                loan.status = 'Dipinjam';
-                item.available--;
-                notify('Peminjaman disetujui!');
-                renderAdminDashboard();
-            } else {
-                 notify('Gagal menyetujui', 'error', 'Stok barang habis.');
-            }
-        };
-        
-        // Admin: Barang Dikembalikan
-        window.returnItem = (btn) => {
-            const loanId = parseInt(btn.getAttribute('data-loan-id'));
-            const loan = loans.find(l => l.id === loanId);
-            const item = items.find(i => i.id === loan.itemId);
-             Swal.fire({
-                title: 'Konfirmasi Pengembalian',
-                text: "Cek kondisi barang sebelum dikembalikan.",
-                input: 'select',
-                inputOptions: {
-                    'Baik': 'Baik',
-                    'Rusak Ringan': 'Rusak Ringan',
-                    'Rusak Berat': 'Rusak Berat'
-                },
-                inputPlaceholder: 'Pilih kondisi barang',
-                showCancelButton: true,
-                confirmButtonText: 'Konfirmasi',
-                cancelButtonText: 'Batal',
-             }).then((result) => {
-                 if (result.isConfirmed) {
-                    loan.status = 'Dikembalikan';
-                    loan.returnDate = new Date().toISOString().split('T')[0];
-                    item.available++;
-                    // Logika tambahan bisa ditambahkan di sini jika barang rusak
-                    notify('Barang telah dikembalikan!');
-                    renderAdminDashboard();
-                 }
-            });
-        };
-        
-        // Pencarian Barang
-        searchItemInput.addEventListener('keyup', (e) => {
-            renderUserDashboard(e.target.value);
-        });
-        
+        // Event listener untuk form
+        document.getElementById('login-form').addEventListener('submit', handleLogin);
+        document.getElementById('barang-form').addEventListener('submit', handleBarangFormSubmit);
+        document.getElementById('pinjam-form').addEventListener('submit', handlePinjamFormSubmit);
     });
-    </script>
+
+    // --- FUNGSI AUTENTIKASI ---
+    function handleLogin(e) {
+        e.preventDefault();
+        const role = document.getElementById('role').value;
+        const otp = document.getElementById('otp').value;
+        const errorEl = document.getElementById('login-error');
+        errorEl.textContent = '';
+        
+        const validAdminOtp = '123456';
+        const validUserOtp = '654321';
+
+        if (role === 'admin' && otp === validAdminOtp) {
+            currentUser = { role: 'admin' };
+            initializeApp();
+        } else if (role === 'user' && otp === validUserOtp) {
+            currentUser = { role: 'user' };
+            initializeApp();
+        } else {
+            errorEl.textContent = 'Peran atau OTP salah. Silakan coba lagi.';
+        }
+    }
+
+    function initializeApp() {
+        document.getElementById('login-section').style.display = 'none';
+        document.getElementById('app-container').style.display = 'flex';
+        
+        const roleText = currentUser.role === 'admin' ? 'Administrator' : 'Pengguna';
+        document.getElementById('user-role').textContent = roleText;
+        
+        // Show admin-specific elements
+        if (currentUser.role === 'admin') {
+            document.getElementById('admin-dashboard-note').classList.remove('hidden');
+        }
+        
+        lucide.createIcons(); // Re-initialize icons for the main app
+        renderAll();
+    }
+
+    function handleLogout() {
+        currentUser = null;
+        document.getElementById('login-section').style.display = 'flex';
+        document.getElementById('app-container').style.display = 'none';
+        document.getElementById('login-form').reset();
+        // Hide admin-specific elements
+        document.getElementById('admin-dashboard-note').classList.add('hidden');
+    }
+
+
+    // --- FUNGSI RENDER UTAMA ---
+    function renderAll() {
+        if (!currentUser) return; // Jangan render jika belum login
+        renderDashboard();
+        renderBarangTable();
+        renderPeminjamanTable();
+        renderRiwayatTable();
+        renderAktivitasTerbaru();
+    }
+
+    // --- FUNGSI-FUNGSI RENDER ---
+    function renderDashboard() {
+        const totalBarang = dataBarang.reduce((sum, item) => sum + item.jumlah, 0);
+        const barangDipinjam = dataPeminjaman.filter(p => p.status === 'Dipinjam').length;
+        
+        const stokTersedia = dataBarang.map(barang => {
+            const dipinjam = dataPeminjaman.filter(p => p.barangId === barang.id && p.status === 'Dipinjam').length;
+            return barang.jumlah - dipinjam;
+        }).reduce((sum, stok) => sum + stok, 0);
+        
+        const stokMenipis = dataBarang.filter(barang => {
+             const dipinjam = dataPeminjaman.filter(p => p.barangId === barang.id && p.status === 'Dipinjam').length;
+             return (barang.jumlah - dipinjam) <= 2 && (barang.jumlah - dipinjam) > 0;
+        }).length;
+
+        document.getElementById('total-barang').textContent = totalBarang;
+        document.getElementById('barang-dipinjam').textContent = barangDipinjam;
+        document.getElementById('barang-tersedia').textContent = stokTersedia;
+        document.getElementById('stok-menipis').textContent = stokMenipis;
+    }
+
+    function renderBarangTable() {
+        const tbody = document.getElementById('barang-table-body');
+        tbody.innerHTML = '';
+        dataBarang.forEach(barang => {
+            const dipinjam = dataPeminjaman.filter(p => p.barangId === barang.id && p.status === 'Dipinjam').length;
+            const tersedia = barang.jumlah - dipinjam;
+
+            // Tombol aksi berdasarkan peran
+            const adminActions = `
+               <button onclick="editBarang(${barang.id})" class="text-yellow-600 hover:text-yellow-800" title="Edit">
+                    <i data-lucide="file-pen-line" class="w-5 h-5"></i>
+               </button>
+               <button onclick="deleteBarang(${barang.id})" class="text-red-600 hover:text-red-800" title="Hapus">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+               </button>
+            `;
+            
+            const userActions = ''; // User biasa tidak punya aksi edit/hapus
+
+            const row = `
+                <tr class="border-b">
+                    <td class="p-4 text-gray-800">${barang.nama}</td>
+                    <td class="p-4 text-gray-600">${barang.kategori}</td>
+                    <td class="p-4 text-gray-600">${barang.jumlah}</td>
+                    <td class="p-4 font-medium ${tersedia > 0 ? 'text-green-600' : 'text-red-600'}">${tersedia}</td>
+                    <td class="p-4 text-gray-600">${barang.kondisi}</td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                           <button onclick="openPinjamModal(${barang.id})" class="text-blue-600 hover:text-blue-800 disabled:text-gray-300 disabled:cursor-not-allowed" title="Pinjam" ${tersedia === 0 ? 'disabled' : ''}>
+                                <i data-lucide="hand-platter" class="w-5 h-5"></i>
+                           </button>
+                           ${currentUser.role === 'admin' ? adminActions : userActions}
+                        </div>
+                    </td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+        lucide.createIcons();
+    }
+
+    function renderPeminjamanTable() {
+        const tbody = document.getElementById('peminjaman-table-body');
+        tbody.innerHTML = '';
+        const peminjamanAktif = dataPeminjaman.filter(p => p.status === 'Dipinjam');
+        if(peminjamanAktif.length === 0){
+             tbody.innerHTML = `<tr><td colspan="5" class="text-center p-6 text-gray-500">Tidak ada barang yang sedang dipinjam.</td></tr>`;
+             return;
+        }
+        peminjamanAktif.forEach(p => {
+            const barang = dataBarang.find(b => b.id === p.barangId);
+            if (!barang) return;
+            // Hanya admin yang bisa mengembalikan
+            const returnButton = currentUser.role === 'admin' ? `
+                <button onclick="kembalikanBarang(${p.id})" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-1 px-3 rounded-lg flex items-center gap-2 text-sm">
+                    <i data-lucide="undo-2" class="w-4 h-4"></i>
+                    <span>Kembalikan</span>
+                </button>
+            ` : '';
+
+            const row = `
+                 <tr class="border-b">
+                    <td class="p-4 text-gray-800">${barang.nama}</td>
+                    <td class="p-4 text-gray-600">${p.peminjam}</td>
+                    <td class="p-4 text-gray-600">${p.jabatan}</td>
+                    <td class="p-4 text-gray-600">${p.tglPinjam}</td>
+                    <td class="p-4">${returnButton}</td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+        lucide.createIcons();
+    }
+    
+    function renderRiwayatTable() {
+        const tbody = document.getElementById('riwayat-table-body');
+        tbody.innerHTML = '';
+        if(dataPeminjaman.length === 0){
+             tbody.innerHTML = `<tr><td colspan="5" class="text-center p-6 text-gray-500">Belum ada riwayat peminjaman.</td></tr>`;
+             return;
+        }
+        [...dataPeminjaman].reverse().forEach(p => {
+            const barang = dataBarang.find(b => b.id === p.barangId);
+            if (!barang) return;
+             const statusClass = p.status === 'Dipinjam' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800';
+            const row = `
+                 <tr class="border-b">
+                    <td class="p-4 text-gray-800">${barang.nama}</td>
+                    <td class="p-4 text-gray-600">${p.peminjam}</td>
+                    <td class="p-4 text-gray-600">${p.tglPinjam}</td>
+                    <td class="p-4 text-gray-600">${p.tglKembali || '-'}</td>
+                    <td class="p-4"><span class="px-2 py-1 text-xs font-medium rounded-full ${statusClass}">${p.status}</span></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+    
+    function renderAktivitasTerbaru() {
+        const tbody = document.getElementById('aktivitas-terbaru-body');
+        tbody.innerHTML = '';
+        const aktivitasTerbaru = [...dataPeminjaman].reverse().slice(0, 5);
+        if(aktivitasTerbaru.length === 0){
+             tbody.innerHTML = `<tr><td colspan="4" class="text-center p-6 text-gray-500">Belum ada aktivitas.</td></tr>`;
+             return;
+        }
+        aktivitasTerbaru.forEach(p => {
+            const barang = dataBarang.find(b => b.id === p.barangId);
+            if (!barang) return;
+            const statusClass = p.status === 'Dipinjam' ? 'text-yellow-600' : 'text-green-600';
+            const tanggal = p.status === 'Dikembalikan' ? p.tglKembali : p.tglPinjam;
+            const row = `
+                 <tr class="border-b">
+                    <td class="p-3 text-gray-800">${barang.nama}</td>
+                    <td class="p-3 text-gray-600">${p.peminjam}</td>
+                    <td class="p-3 text-gray-600">${tanggal}</td>
+                    <td class="p-3 font-medium ${statusClass}">${p.status}</td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    // --- FUNGSI HANDLER FORM ---
+    function handleBarangFormSubmit(e) {
+        e.preventDefault();
+        const id = document.getElementById('barang-id').value;
+        const barang = {
+            nama: document.getElementById('nama-barang').value,
+            kategori: document.getElementById('kategori-barang').value,
+            jumlah: parseInt(document.getElementById('jumlah-barang').value),
+            deskripsi: document.getElementById('deskripsi-barang').value,
+            kondisi: document.getElementById('kondisi-barang').value
+        };
+        
+        if (id) {
+            // Edit
+            const index = dataBarang.findIndex(b => b.id == id);
+            dataBarang[index] = { ...dataBarang[index], ...barang };
+            showToast('Data barang berhasil diperbarui!');
+        } else {
+            // Tambah
+            barang.id = Date.now();
+            dataBarang.push(barang);
+            showToast('Barang baru berhasil ditambahkan!');
+        }
+        
+        closeBarangModal();
+        renderAll();
+    }
+    
+    function handlePinjamFormSubmit(e) {
+        e.preventDefault();
+        const peminjaman = {
+            id: Date.now(),
+            barangId: parseInt(document.getElementById('pinjam-barang-id').value),
+            peminjam: document.getElementById('nama-peminjam').value,
+            jabatan: document.getElementById('jabatan-peminjam').value,
+            tglPinjam: new Date().toISOString().split('T')[0],
+            tglKembali: null,
+            status: 'Dipinjam'
+        };
+        dataPeminjaman.push(peminjaman);
+        
+        closePinjamModal();
+        showToast('Peminjaman barang berhasil dicatat!');
+        renderAll();
+    }
+    
+    // --- FUNGSI AKSI (CRUD) ---
+    function editBarang(id) {
+        if (currentUser.role !== 'admin') return;
+        const barang = dataBarang.find(b => b.id === id);
+        if (barang) {
+            document.getElementById('barang-modal-title').textContent = 'Edit Data Barang';
+            document.getElementById('barang-id').value = barang.id;
+            document.getElementById('nama-barang').value = barang.nama;
+            document.getElementById('kategori-barang').value = barang.kategori;
+            document.getElementById('jumlah-barang').value = barang.jumlah;
+            document.getElementById('deskripsi-barang').value = barang.deskripsi;
+            document.getElementById('kondisi-barang').value = barang.kondisi;
+            openBarangModal(true);
+        }
+    }
+    
+    function deleteBarang(id) {
+        if (currentUser.role !== 'admin') return;
+        if (confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
+            dataBarang = dataBarang.filter(b => b.id !== id);
+            showToast('Barang berhasil dihapus!', 'error');
+            renderAll();
+        }
+    }
+    
+    function kembalikanBarang(peminjamanId) {
+        if (currentUser.role !== 'admin') return;
+         if (confirm('Konfirmasi pengembalian barang?')) {
+            const index = dataPeminjaman.findIndex(p => p.id === peminjamanId);
+            if(index !== -1){
+                dataPeminjaman[index].status = 'Dikembalikan';
+                dataPeminjaman[index].tglKembali = new Date().toISOString().split('T')[0];
+                showToast('Barang telah dikembalikan.');
+                renderAll();
+            }
+        }
+    }
+    
+    // --- FUNGSI NAVIGASI & MODAL ---
+    function showSection(sectionId) {
+        document.querySelectorAll('main section').forEach(section => {
+            section.classList.add('hidden');
+        });
+        document.getElementById(`${sectionId}-section`).classList.remove('hidden');
+
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${sectionId}`) {
+                link.classList.add('active');
+            }
+        });
+        
+        const title = document.querySelector(`.sidebar-link[href="#${sectionId}"] span`).textContent;
+        document.getElementById('page-title').textContent = title;
+        
+        // Tampilkan/sembunyikan tombol Tambah Barang berdasarkan peran
+        const tambahBtn = document.getElementById('tambah-barang-btn');
+        if (currentUser && sectionId === 'barang' && currentUser.role === 'admin') {
+            tambahBtn.style.display = 'flex';
+        } else {
+            tambahBtn.style.display = 'none';
+        }
+    }
+
+    function openBarangModal(isEdit = false) {
+        document.getElementById('barang-form').reset();
+        document.getElementById('barang-id').value = '';
+        document.getElementById('barang-modal-title').textContent = isEdit ? 'Edit Data Barang' : 'Tambah Barang Baru';
+        document.getElementById('barang-modal').classList.remove('hidden');
+        document.getElementById('barang-modal').classList.add('flex');
+    }
+
+    function closeBarangModal() {
+        document.getElementById('barang-modal').classList.add('hidden');
+        document.getElementById('barang-modal').classList.remove('flex');
+    }
+
+    function openPinjamModal(barangId) {
+        const barang = dataBarang.find(b => b.id === barangId);
+        if(barang){
+            document.getElementById('pinjam-form').reset();
+            document.getElementById('pinjam-barang-id').value = barang.id;
+            document.getElementById('nama-barang-pinjam').textContent = barang.nama;
+            document.getElementById('pinjam-modal').classList.remove('hidden');
+            document.getElementById('pinjam-modal').classList.add('flex');
+        }
+    }
+    
+    function closePinjamModal() {
+        document.getElementById('pinjam-modal').classList.add('hidden');
+        document.getElementById('pinjam-modal').classList.remove('flex');
+    }
+    
+    // --- FUNGSI UTILITAS ---
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        
+        toastMessage.textContent = message;
+        toast.classList.remove('bg-green-500', 'bg-red-500');
+        if(type === 'success'){
+            toast.classList.add('bg-green-500');
+        } else {
+            toast.classList.add('bg-red-500');
+        }
+
+        toast.classList.remove('opacity-0');
+        setTimeout(() => {
+            toast.classList.add('opacity-0');
+        }, 3000);
+    }
+
+</script>
 </body>
 </html>
+
